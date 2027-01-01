@@ -274,7 +274,7 @@ public static class ProjectChecker
         {
             if (!ctx.IsKnown(guid))
             {
-                ctx.Add(RuleCodes.BrokenReference, "error", scene, guid, null, "Scene references GUID " + guid + " that no asset has, because the asset was deleted or moved without its .meta file.");
+                ctx.Add(RuleCodes.BrokenReference, "error", scene, guid, null, "Scene references GUID " + guid + " that no asset has, " + ctx.WhyUnknown("because the asset was deleted or moved without its .meta file."));
             }
         }
     }
@@ -373,7 +373,7 @@ public static class ProjectChecker
             {
                 if (!ctx.External.Contains(shader.Guid))
                 {
-                    ctx.Add(RuleCodes.MaterialShaderMissing, "error", material, shader.Guid, null, "Material points to shader GUID " + shader.Guid + " that no asset has, because the shader was deleted or moved.");
+                    ctx.Add(RuleCodes.MaterialShaderMissing, "error", material, shader.Guid, null, "Material points to shader GUID " + shader.Guid + " that no asset has, " + ctx.WhyUnknown("because the shader was deleted or moved."));
                 }
                 continue;
             }

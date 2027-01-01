@@ -35,7 +35,9 @@ internal sealed class CheckContext
     {
         Root = root;
         Rules = rules;
-        Guids = BuildGuids(root);
+        Linked = PackageFolders.Linked(root);
+        Guids = BuildGuids(root, Linked);
+        PackagesNotUnpacked = PackageFolders.NotUnpacked(root);
         External = new HashSet<string>(rules.GetStringList("known_external_guids") ?? new List<string>(), StringComparer.Ordinal);
     }
 
@@ -46,6 +48,11 @@ internal sealed class CheckContext
     public Dictionary<string, string> Guids { get; }
 
     public HashSet<string> External { get; }
+
+    /// <summary>True when the manifest asks for registry packages but Library/PackageCache does not exist.</summary>
+    public bool PackagesNotUnpacked { get; }
+
+    private List<(string Name, string Full)> Linked { get; }
 
     public List<Finding> Findings { get; } = new();
 
@@ -75,6 +82,16 @@ internal sealed class CheckContext
         Add(RuleCodes.UnreadableField, "error", subject, null, null, "Field " + field + " could not be read: " + why + ", because a rule that cannot read its data does not pass.");
     }
 
+    /// <summary>Explains an unknown GUID: a deleted asset, or a package that is not on disk yet.</summary>
+    /// <param name="deleted">The explanation when every package is on disk.</param>
+    /// <returns>The end of the finding message.</returns>
+    public string WhyUnknown(string deleted)
+    {
+        return PackagesNotUnpacked
+            ? "because the asset was deleted, or because it belongs to a package and Library/PackageCache does not exist: open the project in Unity once and run the check again."
+            : deleted;
+    }
+
     public void NoLimit(string key)
     {
         if (Reported.Add(key))
@@ -85,7 +102,7 @@ internal sealed class CheckContext
 
     public string? ReadYaml(string rel)
     {
-        var full = System.IO.Path.Combine(Root, rel);
+        var full = FullPath(rel);
         if (!File.Exists(full))
         {
             return null;
@@ -101,7 +118,7 @@ internal sealed class CheckContext
 
     public string? ReadPlain(string rel)
     {
-        var full = System.IO.Path.Combine(Root, rel);
+        var full = FullPath(rel);
         if (!File.Exists(full))
         {
             return null;
@@ -152,12 +169,17 @@ internal sealed class CheckContext
         return string.Equals(Encoding.UTF8.GetString(bytes, start, count), "%YAML", StringComparison.Ordinal);
     }
 
-    private static Dictionary<string, string> BuildGuids(string root)
+    private static Dictionary<string, string> BuildGuids(string root, List<(string Name, string Full)> linked)
     {
         var map = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach (var dir in new[] { "Assets", "Packages" })
+        var folders = new List<(string Name, string Full)>();
+        foreach (var name in new[] { "Library/PackageCache", "Packages", "Assets" })
         {
-            var full = System.IO.Path.Combine(root, dir);
+            folders.Add((name, System.IO.Path.Combine(root, name)));
+        }
+        folders.InsertRange(1, linked);
+        foreach (var (dir, full) in folders)
+        {
             if (!Directory.Exists(full))
             {
                 continue;
@@ -166,7 +188,7 @@ internal sealed class CheckContext
             metas.Sort(StringComparer.Ordinal);
             foreach (var meta in metas)
             {
-                var rel = RelativeTo(root, meta);
+                var rel = dir + "/" + RelativeTo(full, meta);
                 var guid = UnityYaml.MetaGuidOf(Decode(SafeFile.ReadAllBytes(meta, rel, MaxMetaBytes, 3)));
                 if (guid is null)
                 {
@@ -185,6 +207,18 @@ internal sealed class CheckContext
     private static string RelativeTo(string root, string full)
     {
         return System.IO.Path.GetRelativePath(root, full).Replace('\\', '/');
+    }
+
+    private string FullPath(string rel)
+    {
+        foreach (var (name, full) in Linked)
+        {
+            if (rel.StartsWith(name + "/", StringComparison.Ordinal))
+            {
+                return System.IO.Path.Combine(full, rel.Substring(name.Length + 1));
+            }
+        }
+        return System.IO.Path.Combine(Root, rel);
     }
 
     private string Rel(string full)

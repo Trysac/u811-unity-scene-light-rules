@@ -56,7 +56,9 @@ public sealed class SystemProcessRunner : IProcessRunner
     /// <inheritdoc />
     public ProcessResult Run(string executable, IReadOnlyList<string> arguments, TimeSpan timeout)
     {
-        var info = new ProcessStartInfo(executable)
+        // Windows does not start "tools/x.exe" by a relative path with forward slashes.
+        var target = File.Exists(executable) ? Path.GetFullPath(executable) : executable;
+        var info = new ProcessStartInfo(target)
         {
             UseShellExecute = false,
             RedirectStandardOutput = true,
@@ -82,7 +84,7 @@ public sealed class SystemProcessRunner : IProcessRunner
             {
                 try
                 {
-                    process.Kill();
+                    process.Kill(true);
                 }
                 catch (InvalidOperationException)
                 {

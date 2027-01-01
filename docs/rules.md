@@ -36,7 +36,7 @@ Link: https://docs.unity3d.com/Manual/LinearRendering-LinearOrGammaWorkflow.html
 
 ## `material-shader-missing`
 
-Reason: a material has no shader or points to a shader GUID that no asset in `Assets` or `Packages` has (and that is not listed in `known_external_guids`).
+Reason: a material has no shader or points to a shader GUID that no asset in `Assets`, `Packages`, `Library/PackageCache` or a package linked with `file:` has (and that is not listed in `known_external_guids`).
 Link: https://docs.unity3d.com/Manual/Materials.html
 
 ## `material-pipeline-mismatch`
@@ -51,7 +51,7 @@ Link: https://docs.unity3d.com/Manual/class-TextureImporter.html
 
 ## `broken-reference`
 
-Reason: a scene references a GUID that no `.meta` file in `Assets` or `Packages` has. GUIDs of built-in resources are accepted; GUIDs of registry packages that are not in `Packages` must be listed in `known_external_guids`.
+Reason: a scene references a GUID that no `.meta` file in `Assets`, `Packages`, `Library/PackageCache` or a package linked with `file:` in `Packages/manifest.json` has. GUIDs of built-in resources are accepted. Registry packages are read from `Library/PackageCache`, which Unity fills when it opens the project; on a clean checkout without that folder the finding says so, and the GUIDs can be listed in `known_external_guids` instead.
 Link: https://docs.unity3d.com/Manual/AssetDatabase.html
 
 ## `missing-collider`

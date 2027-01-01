@@ -12,4 +12,4 @@ The core contains a small regex-based reader of Unity Force Text YAML (objects, 
 
 ## Consequences
 
-The reader handles only the documented subset of the format and has not been run on a project saved by Unity (status L1). Rules stay testable with fake runners and generated fixtures. A dedicated console project and real-project fixtures must be added by a maintainer later.
+The reader handles only the documented subset of the format and has been run on one generated Unity 6000.3.27f1 URP project (2027-01-01), not on a production game. Rules stay testable with fake runners and generated fixtures. The console project was added by [0003](0003-index-package-guids.md).

@@ -200,6 +200,15 @@ public sealed class CliTests
     }
 
     [Fact]
+    public void TheSystemRunnerStartsAnExecutableGivenByARelativePath()
+    {
+        var host = Environment.ProcessPath!;
+        var relative = Path.GetRelativePath(Directory.GetCurrentDirectory(), host).Replace('\\', '/');
+        var result = new SystemProcessRunner().Run(relative, new List<string> { "--version" }, TimeSpan.FromSeconds(60));
+        Assert.True(result.Started);
+    }
+
+    [Fact]
     public void TheSystemRunnerRunsARealCommand()
     {
         var runner = new SystemProcessRunner();

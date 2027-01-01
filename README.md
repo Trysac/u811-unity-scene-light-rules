@@ -1,6 +1,6 @@
 # unity-scene-light-rules
 
-> **Status: L1. This tool has not yet been run on a project saved by Unity.** Its fixtures are synthetic and hand written (no game content).
+> **Status: tested on one real Unity project.** On 2027-01-01 it was run on a generated Unity 6000.3.27f1 URP project: the broken version gave the 13 expected errors and the corrected version passed. It has not been run on a production game. The unit test fixtures are synthetic and hand written (no game content).
 
 A Unity rules checker for URP quality levels, shadows, colour space, materials, textures, GUID references and colliders. It reads the project text files (Force Text serialization) without opening the editor, and explains every rule in [docs/rules.md](docs/rules.md).
 
@@ -17,14 +17,13 @@ dotnet build u811-unity-scene-light-rules/Library.sln
 
 ## Usage
 
-The command logic is `Cli.Run` in the library; there is no separate console project in this version, so call it from your own host:
-
-```csharp
-var code = Trysac.UnitySceneLightRules.Cli.Run(
-    new[] { "MyProject", "--rules", "rules.json", "--json", "report.json" },
-    Console.Out, Console.Error, new Trysac.UnitySceneLightRules.SystemProcessRunner(), DateTimeOffset.UtcNow);
-Console.WriteLine(code);
 ```
+dotnet run --project cli -- MyProject --rules rules.json --json report.json
+```
+
+`dotnet publish cli -c Release` writes the `unity-scene-light-rules` executable. The same logic is available to a .NET host as `Trysac.UnitySceneLightRules.Cli.Run`.
+
+Open the project in Unity once before the check, so that `Library/PackageCache` holds the registry packages its materials and scenes use.
 
 Arguments: `<project root> --rules <file> [--scene-validator <exe>] [--json <file>]`. No option takes another option as its value.
 

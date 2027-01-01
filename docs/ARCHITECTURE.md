@@ -16,7 +16,7 @@
 
 ## Entry point
 
-`Cli.Run` is the command logic. This version has no separate console project; call `Cli.Run` from your own host (see the README).
+`Cli.Run` is the command logic. The `cli/` project only passes the arguments, the console and a real process runner to it.
 
 ## Limits
 
@@ -24,4 +24,4 @@ Files are limited to 32 MiB, the rules file to 1 MiB, the project to 50 000 file
 
 ## Known limits of the reader
 
-The reader was written from the documented Unity text format and from hand written fixtures. It has not been run on a project saved by Unity. Per-platform texture overrides, prefab variants, parent transforms and registry packages outside `Packages` are not read. The C5 schema copy is in `docs/schemas/c5-tool-report.v1.schema.json`.
+The reader was written from the documented Unity text format and from hand written fixtures. On 2027-01-01 it was run on a generated Unity 6000.3.27f1 URP project, once broken and once corrected, with the expected verdict both times. Per-platform texture overrides, prefab variants, parent transforms and packages kept in an archive that Unity has not unpacked are not read. The C5 schema copy is in `docs/schemas/c5-tool-report.v1.schema.json`.
