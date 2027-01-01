@@ -38,14 +38,8 @@ public static class ProjectChecker
     /// <exception cref="ToolException">The root is missing, a file is binary ("use Force Text") or a size limit is exceeded.</exception>
     public static CheckResult Run(string root, Rules rules)
     {
-        if (root is null)
-        {
-            throw new ArgumentNullException(nameof(root));
-        }
-        if (rules is null)
-        {
-            throw new ArgumentNullException(nameof(rules));
-        }
+        Guard.NotNull(root, nameof(root));
+        Guard.NotNull(rules, nameof(rules));
         if (!Directory.Exists(root))
         {
             throw new ToolException("root-missing", "project root not found", 2);

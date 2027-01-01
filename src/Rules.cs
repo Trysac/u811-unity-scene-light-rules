@@ -33,10 +33,7 @@ public sealed class Rules
     /// <exception cref="ToolException">The text is not a JSON object or is nested deeper than 16 levels.</exception>
     public static Rules Parse(byte[] bytes)
     {
-        if (bytes is null)
-        {
-            throw new ArgumentNullException(nameof(bytes));
-        }
+        Guard.NotNull(bytes, nameof(bytes));
         JsonDocument doc;
         try
         {

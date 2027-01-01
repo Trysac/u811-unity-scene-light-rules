@@ -153,10 +153,7 @@ public static class ReportValidator
     /// <returns>The problems found; empty when the report is valid.</returns>
     public static IReadOnlyList<string> Validate(string json)
     {
-        if (json is null)
-        {
-            throw new ArgumentNullException(nameof(json));
-        }
+        Guard.NotNull(json, nameof(json));
         var errors = new List<string>();
         if (json.Length > MaxChars)
         {

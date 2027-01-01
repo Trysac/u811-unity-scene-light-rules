@@ -4,6 +4,21 @@ using System.Text;
 
 namespace Trysac.UnitySceneLightRules;
 
+internal static class Guard
+{
+    public static void NotNull(object? value, string name)
+    {
+#if NET6_0_OR_GREATER
+        ArgumentNullException.ThrowIfNull(value, name);
+#else
+        if (value is null)
+        {
+            throw new ArgumentNullException(name);
+        }
+#endif
+    }
+}
+
 /// <summary>SHA-256 helpers.</summary>
 public static class Hashing
 {
@@ -13,10 +28,7 @@ public static class Hashing
     /// <exception cref="ArgumentNullException"><paramref name="data"/> is null.</exception>
     public static string Sha256Hex(byte[] data)
     {
-        if (data is null)
-        {
-            throw new ArgumentNullException(nameof(data));
-        }
+        Guard.NotNull(data, nameof(data));
 #if NET5_0_OR_GREATER
         var hash = SHA256.HashData(data);
 #else

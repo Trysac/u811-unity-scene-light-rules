@@ -97,7 +97,7 @@ public sealed class ReportTests
     {
         var path = Path.Combine(Path.GetDirectoryName(Here())!, "..", "docs", "schemas", "c5-tool-report.v1.schema.json");
         using var schema = JsonDocument.Parse(File.ReadAllText(path));
-        var required = schema.RootElement.GetProperty("required").EnumerateArray().Select(e => e.GetString()).OrderBy(s => s, StringComparer.Ordinal).ToList();
+        var required = schema.RootElement.GetProperty("required").EnumerateArray().Select(e => e.GetString() ?? string.Empty).OrderBy(s => s, StringComparer.Ordinal).ToList();
         using var report = JsonDocument.Parse(Good());
         var written = report.RootElement.EnumerateObject().Select(p => p.Name).OrderBy(s => s, StringComparer.Ordinal).ToList();
         Assert.Equal(required, written);

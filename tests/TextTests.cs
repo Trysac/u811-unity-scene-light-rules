@@ -207,7 +207,7 @@ public sealed class CheckerTests
     public void AMissingLimitIsANoLimitError()
     {
         using var p = FixtureProject.Create();
-        p.Write("Assets/Scenes/Main.unity", FixtureProject.Scene(FixtureProject.Go("10", "Floor") + FixtureProject.Xform("11", "10", "3") + FixtureProject.Mesh("12", "10", "10202", FixtureProject.BuiltinMesh)));
+        p.Write("Assets/Scenes/Main.unity", FixtureProject.Scene(FixtureProject.Go("1", "Sun") + FixtureProject.Light("2", "1", "0") + FixtureProject.Go("10", "Floor") + FixtureProject.Xform("11", "10", "3") + FixtureProject.Mesh("12", "10", "10202", FixtureProject.BuiltinMesh)));
         var rules = FixtureProject.BaseRules
             .Replace("\"collider_min_size_m\":1.0,", string.Empty, StringComparison.Ordinal)
             .Replace("\"hdr_required\":true,", string.Empty, StringComparison.Ordinal)
@@ -285,6 +285,9 @@ public sealed class CheckerTests
         p.Write("ProjectSettings/ProjectSettings.asset", FixtureProject.Header + "--- !u!129 &1\nPlayerSettings:\n  m_ActiveColorSpace: 0\n");
         p.Write("Assets/Scenes/Main.unity", FixtureProject.Scene(FixtureProject.Go("1", "Sun") + FixtureProject.Light("2", "1", "2") + FixtureProject.Go("10", "Floor") + FixtureProject.Xform("11", "10", "3") + FixtureProject.Mesh("12", "10", "10202", FixtureProject.BuiltinMesh) + "--- !u!114 &50\nMonoBehaviour:\n  m_Script: {guid: " + FixtureProject.Guid32(12) + "}\n"));
         p.Write("Assets/Materials/Gone.mat", FixtureProject.Mat(FixtureProject.Guid32(9)));
+        p.Asset("Assets/Shaders/Legacy.shader", "Shader \"Legacy Shaders/Diffuse\" {}\n", 6);
+        p.Write("Assets/Materials/Old.mat", FixtureProject.Mat(FixtureProject.Guid32(6)));
+        p.Asset("Assets/Settings/Mobile_RPAsset.asset", FixtureProject.Urp("0", "5", "1"), 4);
         p.Write("Assets/Textures/Big.png", "png");
         p.Write("Assets/Textures/Big.png.meta", FixtureProject.Meta(FixtureProject.Guid32(8)) + "TextureImporter:\n  textureCompression: 0\n");
         var result = p.Check();
@@ -301,6 +304,16 @@ public sealed class CheckerTests
         }
         Assert.All(result.Findings, f => Assert.Contains(f.Rule, RuleCodes.All));
         Assert.Equal(11, result.Findings.Select(f => f.Rule).Distinct().Count());
+    }
+
+    [Fact]
+    public void FindingsCarryAMessageAndRulesAreInDocsRulesMd()
+    {
+        using var p = FixtureProject.Create(before: true);
+        var docs = File.ReadAllText(Path.Combine(Path.GetDirectoryName(Here())!, "..", "docs/rules.md"));
+        var finding = p.Check().Findings[0];
+        Assert.Contains(finding.Rule, docs, StringComparison.Ordinal);
+        Assert.False(string.IsNullOrEmpty(finding.Message), "message");
     }
 
     [Fact]
