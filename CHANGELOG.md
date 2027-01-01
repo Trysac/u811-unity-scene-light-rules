@@ -9,4 +9,5 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Added the Unity scene and lighting rules checker: URP quality levels, shadows, colour space, materials, textures, GUID references and colliders, with a C5 tool-report.v1 report, exit codes 0/1/2/3 and an optional external scene validator.
 - Initial project structure from the factory utility template.

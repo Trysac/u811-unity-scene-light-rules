@@ -1,49 +1,45 @@
 # unity-scene-light-rules
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![CI](https://github.com/Trysac/u811-unity-scene-light-rules/actions/workflows/ci.yml/badge.svg)](https://github.com/Trysac/u811-unity-scene-light-rules/actions/workflows/ci.yml)
+> **Status: L1. This tool has not yet been run on a project saved by Unity.** Its fixtures are synthetic and hand written (no game content); real-project fixtures are planned for M8.
 
-Unity rules checker for URP quality levels, shadows, colour space, materials, textures, references and colliders that reads project files without opening the editor and explains each rule
+A Unity rules checker for URP quality levels, shadows, colour space, materials, textures, GUID references and colliders. It reads the project text files (Force Text serialization) without opening the editor, and explains every rule in [docs/rules.md](docs/rules.md).
 
-## Problem
-
-Describe in two or three sentences the concrete problem this utility solves, who hits it, and what
-they do today without it. Replace this paragraph when the first real feature lands.
+It answers a problem seen late in a real game: all quality levels used the mobile profile, with limited shadows and no HDR.
 
 ## Install
 
-NuGet package `Trysac.UnitySceneLightRules`. Until it is published to nuget.org, build it from a release
-tag with `dotnet pack src/Library.csproj`, then reference the package:
+The package is not published yet. Install from the repository:
 
-```xml
-<PackageReference Include="Trysac.UnitySceneLightRules" Version="0.1.0" />
 ```
-
-Requires .NET 10 or newer. No dependencies outside the base class library.
+git clone https://github.com/Trysac/u811-unity-scene-light-rules
+dotnet build u811-unity-scene-light-rules/Library.sln
+```
 
 ## Usage
 
+The command logic is `Cli.Run` in the library; a separate console project is not part of this version, so call it from your own host:
+
 ```csharp
-using Trysac.UnitySceneLightRules;
-
-// Normalize trims surrounding whitespace and lower-cases the text.
-var name = Text.Normalize("  Hello World "); // "hello world"
-
-// Blank input is rejected explicitly instead of returning an empty string.
-Text.Normalize("   "); // throws BlankInputException ("input is blank")
+var code = Trysac.UnitySceneLightRules.Cli.Run(
+    new[] { "MyProject", "--rules", "rules.json", "--json", "report.json" },
+    Console.Out, Console.Error, new Trysac.UnitySceneLightRules.SystemProcessRunner(), DateTimeOffset.UtcNow);
 ```
+
+Arguments: `<project root> --rules <file> [--scene-validator <exe>] [--json <file>]`. No option takes another option as its value.
+
+Exit codes: 0 pass or advisory, 1 findings with severity error, 2 usage or configuration, 3 not measured (empty input, binary scene, a failed scene validator).
+
+The rules file holds every limit (`platform`, `quality_levels`, `hdr_required`, `shadow_distance_min/max`, `shadow_cascades_min/max`, `allow_light_shadows`, `colour_space`, `collider_min_size_m`, `allowed_shader_prefixes`, `known_external_guids`, `scene_validator_args`). A missing limit is reported as `no-limit` and fails. The tool never modifies or deletes anything in the project.
+
+## Report
+
+The report follows contract C5 `tool-report.v1` ([schema copy](docs/schemas/c5-tool-report.v1.schema.json)); the tool validates its own output before writing it. Paths are relative to the project root.
+
+## Scene structure
+
+With `--scene-validator <exe>` the tool runs the separate `unity-scene-validator` command as an external process and adds its findings unchanged. Without the option those rules are not run and the summary says so.
 
 ## Documentation
 
-- [Architecture](docs/ARCHITECTURE.md) and [decisions](docs/decisions/)
-- [Testing](docs/TESTING.md) and [security](docs/SECURITY.md)
-- [Project record](docs/PROJECT.md) and [stack](docs/STACK.md)
-- [Changelog](CHANGELOG.md) and [contributing guide](CONTRIBUTING.md)
-
-## How to verify
-
-Run `make ci` from the repository root. It runs the same gate as the factory and CI, and it must pass before a pull request.
-
-## License
-
-[MIT](LICENSE) (c) 2027 Miguel Gomez
+- [Rules](docs/rules.md)
+- [Architecture](docs/ARCHITECTURE.md)
