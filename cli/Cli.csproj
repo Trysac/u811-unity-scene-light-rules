@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>unity-scene-light-rules</AssemblyName>
+    <RootNamespace>Trysac.UnitySceneLightRules.Command</RootNamespace>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../src/Library.csproj" />
+  </ItemGroup>
+
+</Project>

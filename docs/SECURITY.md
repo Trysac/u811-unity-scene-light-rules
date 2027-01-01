@@ -2,26 +2,27 @@
 
 ## Threat model
 
-`Trysac.UnitySceneLightRules` is a pure library without I/O. The main risks are:
+`Trysac.UnitySceneLightRules` reads project files and, when asked, starts one external process. It makes no network calls.
 
-- **Supply chain**: a compromised NuGet package, SDK or CI action. Mitigation: base class library
-  only, every package pinned to an exact version with a committed `packages.lock.json` restored in
-  locked mode, `dotnet list package --vulnerable` (the NuGet advisory database) and OSV-Scanner over
-  the lock files in the gates, Dependabot weekly updates, actions pinned by commit SHA, minimal
-  workflow permissions, the SDK pinned in `global.json`.
-- **Leaked secrets**: tokens committed by mistake. Mitigation: `gitleaks` runs in the local gates
-  and in CI; `.env` files are git-ignored.
-- **Insecure code**: command injection, unsafe deserialization, disabled TLS validation.
-  Mitigation: the .NET analyzers (`latest-recommended`, including the security rules) and nullable
-  warnings as errors, and the factory's Semgrep rules (`.semgrep/factory-rules.yml`, `nosemgrep`
-  ignored); fix the code instead of silencing it.
-- **Untrusted input**: callers may pass hostile strings. Mitigation: validate input and throw
-  explicit, documented exceptions; never deserialize untrusted bytes with `BinaryFormatter`;
-  never start a shell with untrusted data.
+Defended:
 
-## Publishing
+- **Oversized input**: files are limited to 32 MiB, the rules file to 1 MiB, the project to 50 000 files of one kind and 200 000 GUIDs, a YAML file to 200 000 objects, JSON nesting to 16 levels. Regular expressions have a two second timeout.
+- **Command injection**: the scene validator is started with an argument list, never through a shell.
+- **Non-text scenes**: binary scenes are refused with exit 3 instead of being guessed.
+- **False pass**: a missing measure is `null`, a missing limit is a `no-limit` error, and an unreadable field or a failed or invalid external report yields `not_measured`.
+- **Project modification**: the tool writes nothing into the project and deletes nothing.
 
-Releases are git tags; publishing to nuget.org needs an account and an API key, which are never
-stored in the repository.
+Not defended:
+
+- The external `unity-scene-validator` executable is trusted: the tool runs the path given on the command line and does not verify its signature.
+- The report path given with `--json` is written as given; the tool does not restrict where it writes.
+- Hostile but size-valid YAML is parsed by a small hand written reader that has not been fuzzed.
+- Paths in outputs are relative to the checked root only when the files lie under it.
+
+## Supply chain
+
+The library depends only on the base class library. Packages are pinned with committed lock files, and the factory gates run vulnerability and secret scanning.
+
+## Reporting
 
 To report a vulnerability, see [SECURITY.md](../SECURITY.md).

@@ -1,30 +1,23 @@
-using FsCheck;
+using System.Security.Cryptography;
 using FsCheck.Xunit;
 
 namespace Trysac.UnitySceneLightRules.Tests;
 
-/// <summary>Property tests (FsCheck) of the invariants of <see cref="Text.Normalize"/>.</summary>
-public class TextPropertiesTests
+/// <summary>Property tests of the hashing helper against the framework implementation.</summary>
+public sealed class HashingPropertiesTests
 {
     [Property]
-    public bool NormalizingTwiceChangesNothing(NonNull<string> input)
+    public bool HexMatchesTheFrameworkHash(byte[]? data)
     {
-        if (string.IsNullOrWhiteSpace(input.Get))
-        {
-            return true;
-        }
-        var once = Text.Normalize(input.Get);
-        return once == Text.Normalize(once);
+        var bytes = data ?? Array.Empty<byte>();
+        var mine = Hashing.Sha256Hex(bytes);
+        return string.Equals(mine.ToUpperInvariant(), Convert.ToHexString(SHA256.HashData(bytes)), StringComparison.Ordinal);
     }
 
     [Property]
-    public bool OutputHasNoSurroundingWhitespace(NonNull<string> input)
+    public bool HexIsAlways64LowerCaseCharacters(byte[]? data)
     {
-        if (string.IsNullOrWhiteSpace(input.Get))
-        {
-            return true;
-        }
-        var output = Text.Normalize(input.Get);
-        return output == output.Trim();
+        var mine = Hashing.Sha256Hex(data ?? Array.Empty<byte>());
+        return mine.Length == 64 && mine.All(c => (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'));
     }
 }
