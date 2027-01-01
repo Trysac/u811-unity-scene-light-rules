@@ -6,7 +6,7 @@
 
 1. `Rules` loads the per-game rules file (JSON, at most 1 MiB) and hashes it (`config_sha256`).
 2. `CheckContext` builds a GUID index from every `.meta` file under `Assets` and `Packages`, and reads files with a size limit. A file that is not Unity text YAML is refused with "use Force Text" (exit 3).
-3. `ProjectChecker` applies the rules in order: quality levels and the URP assets they reference, colour space, scenes (lights, colliders, GUID references), materials and textures. `UnityYaml` is a deliberately small reader of the text serialization (objects, fields, flow maps).
+3. `ProjectChecker` applies the rules in order: quality levels and the URP assets they reference, colour space, scenes (lights, colliders, GUID references), materials and textures. `UnityYaml` is a small reader of the text serialization (objects, fields, flow maps).
 4. With `--scene-validator <exe>`, `SceneValidatorClient` runs the separate `unity-scene-validator` command through `IProcessRunner` with the argument list from the rules key `scene_validator_args` (placeholders `{project}` and `{report}`), validates its C5 report with `ReportValidator` and appends its findings unchanged. A failed run, a timeout, exit 2 or 3, or an invalid report makes the verdict `not_measured`.
 5. `Report` computes the verdict and writes a `tool-report.v1` report, which `ReportValidator` checks before it is written.
 

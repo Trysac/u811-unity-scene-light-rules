@@ -1,6 +1,6 @@
 # unity-scene-light-rules
 
-> **Status: L1. This tool has not yet been run on a project saved by Unity.** Its fixtures are synthetic and hand written (no game content); real-project fixtures are planned for M8.
+> **Status: L1. This tool has not yet been run on a project saved by Unity.** Its fixtures are synthetic and hand written (no game content).
 
 A Unity rules checker for URP quality levels, shadows, colour space, materials, textures, GUID references and colliders. It reads the project text files (Force Text serialization) without opening the editor, and explains every rule in [docs/rules.md](docs/rules.md).
 
@@ -17,12 +17,13 @@ dotnet build u811-unity-scene-light-rules/Library.sln
 
 ## Usage
 
-The command logic is `Cli.Run` in the library; a separate console project is not part of this version, so call it from your own host:
+The command logic is `Cli.Run` in the library; there is no separate console project in this version, so call it from your own host:
 
 ```csharp
 var code = Trysac.UnitySceneLightRules.Cli.Run(
     new[] { "MyProject", "--rules", "rules.json", "--json", "report.json" },
     Console.Out, Console.Error, new Trysac.UnitySceneLightRules.SystemProcessRunner(), DateTimeOffset.UtcNow);
+Console.WriteLine(code);
 ```
 
 Arguments: `<project root> --rules <file> [--scene-validator <exe>] [--json <file>]`. No option takes another option as its value.
@@ -38,6 +39,10 @@ The report follows contract C5 `tool-report.v1` ([schema copy](docs/schemas/c5-t
 ## Scene structure
 
 With `--scene-validator <exe>` the tool runs the separate `unity-scene-validator` command as an external process and adds its findings unchanged. Without the option those rules are not run and the summary says so.
+
+## Security
+
+See [docs/SECURITY.md](docs/SECURITY.md).
 
 ## Documentation
 
