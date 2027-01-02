@@ -1,0 +1,44 @@
+{
+  "tool": "unity-scene-light-rules",
+  "tool_version": "0.1.0",
+  "date": "2027-01-01T23:13:16Z",
+  "inputs": [
+    {
+      "path": "Assets/Materials/Floor.mat",
+      "sha256": "db7eb59fb92037cf98c59c1a60e615cca2905bb4792856240ca6396030dfe843"
+    },
+    {
+      "path": "Assets/Scenes/Main.unity",
+      "sha256": "3b163a1ce413569fba2434a3e672521e35d6f63224a93300cab9de0c09538c9c"
+    },
+    {
+      "path": "Assets/Settings/PC_RPAsset.asset",
+      "sha256": "c170a1715f68d2edeb9cd5f73b948517aa573b2ff6e3034bbee82dd8f781af4d"
+    },
+    {
+      "path": "Assets/Textures/T.png.meta",
+      "sha256": "2aa08a714e4140134929b8a9801fdb78fccbb3ebb9642fcafa92cd269069ef65"
+    },
+    {
+      "path": "ProjectSettings/ProjectSettings.asset",
+      "sha256": "2bc5f3ce4f60b3141f5585599acbf6ee9e101f7ef792168c9387d228d2d4ffd3"
+    },
+    {
+      "path": "ProjectSettings/QualitySettings.asset",
+      "sha256": "4669cf38270c41f95bf594b9b9d10c7ee6eac8cf1c47b27c6dc0fced6b8136dd"
+    }
+  ],
+  "config_sha256": "979a8cea925b5a0dc24983bb8ba813c0f0a445c9ed8572fcd1c6d5dfae1585f9",
+  "verdict": "fail",
+  "findings": [
+    {
+      "rule": "material-shader-missing",
+      "severity": "error",
+      "subject": "Assets/Materials/Floor.mat",
+      "value": "933532a4fcc9baf4fa0491de14d08ed7",
+      "limit": null,
+      "message": "Material points to shader GUID 933532a4fcc9baf4fa0491de14d08ed7 that no asset has, because the asset was deleted, or because it belongs to a package and Library/PackageCache does not exist: open the project in Unity once and run the check again."
+    }
+  ],
+  "summary": "fail: 1 error(s), 0 warning(s), 6 input file(s); scene validator rules not run (no --scene-validator)"
+}
