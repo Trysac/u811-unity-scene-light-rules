@@ -1,6 +1,6 @@
 # unity-scene-light-rules
 
-> **Status: tested on one real Unity project.** On 2027-01-01 it was run on a generated Unity 6000.3.27f1 URP project: the broken version gave the 13 expected errors and the corrected version passed. It has not been run on a production game. The unit test fixtures are synthetic and hand written (no game content).
+> **Level: L2.** Tested on 2027-01-01 with Unity 6000.3.27f1 with URP, on Windows. It was run on a generated project: the broken version gave the 13 expected errors and the corrected version passed. It has not been run on a production game, and the unit test fixtures are synthetic and hand written (no game content). CI does not run the engine. Cases, results and limits: [evidence/2027-01-01](evidence/2027-01-01/README.md).
 
 A Unity rules checker for URP quality levels, shadows, colour space, materials, textures, GUID references and colliders. It reads the project text files (Force Text serialization) without opening the editor, and explains every rule in [docs/rules.md](docs/rules.md).
 
